@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veterinarian Management</title>
+    <link href="./static/src/output.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="container mx-auto mt-8 p-4">
+    <h1 class="text-3xl font-bold mb-4">Veterinarian Management</h1>
+    <a href="{{ url_for('index') }}" class="text-blue-500 mb-6 block"
+      >&larr; Back to Menu</a
+    >
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div class="font-medium text-green-600 my-4 text-lg" role="alert">
+      {{ message }}
+    </div>
+    {% endfor %} {% endif %} {% endwith %} {% if mode == 'create' or mode ==
+    'update' %}
+    <div class="p-6 bg-white rounded-lg shadow-md">
+      <h2 class="text-2xl font-bold mb-4">
+        {% if mode == 'create' %}Add New{% else %}Update{% endif %} Veterinarian
+      </h2>
+      <form
+        action="{% if mode == 'create' %}{{ url_for('create_veterinarian') }}{% else %}{{ url_for('update_veterinarian', vet_id=vet.vetID) }}{% endif %}"
+        method="post"
+      >
+        <div class="mb-4">
+          <label for="fname" class="block text-sm font-medium text-gray-700"
+            >First Name</label
+          >
+          <input
+            type="text"
+            id="fname"
+            name="fname"
+            value="{{ vet.vetFName if vet else '' }}"
+            class="form-input w-full py-1 px-2 border-2 mt-1 rounded-md"
+            required
+          />
+        </div>
+        <div class="mb-4">
+          <label for="lname" class="block text-sm font-medium text-gray-700"
+            >Last Name</label
+          >
+          <input
+            type="text"
+            id="lname"
+            name="lname"
+            value="{{ vet.vetLName if vet else '' }}"
+            class="form-input w-full py-1 px-2 border-2 mt-1 rounded-md"
+            required
+          />
+        </div>
+        <div class="mb-4">
+          <label for="address" class="block text-sm font-medium text-gray-700"
+            >Address</label
+          >
+          <input
+            type="text"
+            id="address"
+            name="address"
+            value="{{ vet.vetAddress if vet else '' }}"
+            class="form-input w-full py-1 px-2 border-2 mt-1 rounded-md"
+          />
+        </div>
+        <div class="mb-4">
+          <label for="special" class="block text-sm font-medium text-gray-700"
+            >Specialization</label
+          >
+          <input
+            type="text"
+            id="special"
+            name="special"
+            value="{{ vet.vetSpecial if vet else '' }}"
+            class="form-input w-full py-1 px-2 border-2 mt-1 rounded-md"
+          />
+        </div>
+        <button
+          type="submit"
+          class="bg-blue-600 text-white font-medium hover:bg-blue-500 px-2 py-2 cursor-pointer rounded-md"
+        >
+          {% if mode == 'create' %}Create Veterinarian{% else %}Update
+          Veterinarian{% endif %}
+        </button>
+        <a
+          href="{{ url_for('list_veterinarians') }}"
+          class="ml-4 text-red-600 font-medium hover:text-red-500 px-1 py-2 cursor-pointer"
+          >Cancel</a
+        >
+      </form>
+    </div>
+    {% else %}
+    <div class="flex justify-between items-center mb-4">
+      <a
+        href="{{ url_for('create_veterinarian') }}"
+        class="border-1 bg-blue-600 text-white p-2 rounded-md font-medium"
+        >Add Veterinarian</a
+      >
+      <form
+        action="{{ url_for('search_veterinarian') }}"
+        method="post"
+        class="flex items-center space-x-2"
+      >
+        <input
+          type="text"
+          name="search_term"
+          placeholder="Search by name or ID"
+          value="{{ search_term or '' }}"
+          class="form-input w-64 border-2 px-2 py-1 rounded-lg font-light"
+        />
+        <button
+          type="submit"
+          class="bg-blue-500 text-white px-2 py-1 font-medium hover:bg-blue-400 cursor-pointe rounded-md cursor-pointer"
+        >
+          Search
+        </button>
+      </form>
+    </div>
+    <div class="bg-white shadow-md rounded-lg overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              ID
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Name
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Address
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Specialization
+            </th>
+            <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+            >
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          {% for vet in vets %}
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ vet.vetID }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+              {{ vet.vetFName }} {{ vet.vetLName }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ vet.vetAddress }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ vet.vetSpecial }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <a
+                href="{{ url_for('update_veterinarian', vet_id=vet.vetID) }}"
+                class="bg-blue-600 text-white font-medium py-1 px-2 rounded-md hover:bg-blue-500 cursor-pointer"
+                >Edit</a
+              >
+              <form
+                action="{{ url_for('delete_veterinarian', vet_id=vet.vetID) }}"
+                method="post"
+                class="inline"
+                onsubmit="return confirm('Are you sure you want to delete this record?');"
+              >
+                <button
+                  type="submit"
+                  class="bg-red-600 text-red py-1 px-2 rounded-md hover:bg-red-500 cursor-pointer text-white"
+                >
+                  Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+              No veterinarians found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </body>
+</html>
